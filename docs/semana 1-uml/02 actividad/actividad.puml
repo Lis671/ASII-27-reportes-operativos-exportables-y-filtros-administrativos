@@ -1,0 +1,105 @@
+@startuml
+title Diagrama de Actividad - ASII-27\nFiltrado y Exportación Reproducible de un Reporte Operativo
+
+start
+
+partition "Usuario administrativo" {
+
+    :Consultar reporte operativo;
+    :Ingresar filtros administrativos;
+
+}
+
+partition "Módulo de Reportes Operativos" {
+
+    :Validar filtros;
+
+    if (¿Filtros válidos?) then (Sí)
+
+        :Ejecutar consulta del reporte;
+
+        if (¿Existen resultados?) then (Sí)
+
+            :Generar resultados filtrados;
+            :Mostrar resultados;
+
+        else (No)
+
+            :Mostrar mensaje\n"Sin resultados";
+            stop
+
+        endif
+
+    else (No)
+
+        :Mostrar mensaje de error;
+        
+        partition "Usuario administrativo" {
+            :Corregir filtros;
+        }
+
+        partition "Módulo de Reportes Operativos" {
+            :Validar filtros;
+        }
+
+        while (¿Filtros válidos?) is (No)
+            :Mostrar mensaje de error;
+
+            partition "Usuario administrativo" {
+                :Corregir filtros;
+            }
+
+            partition "Módulo de Reportes Operativos" {
+                :Validar filtros;
+            }
+        endwhile (Sí)
+
+        :Ejecutar consulta del reporte;
+
+        if (¿Existen resultados?) then (Sí)
+
+            :Generar resultados filtrados;
+            :Mostrar resultados;
+
+        else (No)
+
+            :Mostrar mensaje\n"Sin resultados";
+            stop
+
+        endif
+
+    endif
+}
+
+partition "Usuario administrativo" {
+
+    :Solicitar exportación;
+
+}
+
+partition "Módulo de Reportes Operativos" {
+
+    :Generar archivo de reporte;
+
+    if (¿Exportación exitosa?) then (Sí)
+
+        :Preparar archivo para descarga;
+
+    else (No)
+
+        :Mostrar mensaje de error;
+        stop
+
+    endif
+
+}
+
+partition "Usuario administrativo" {
+
+    :Recibir archivo exportado;
+
+}
+
+stop
+
+@enduml
