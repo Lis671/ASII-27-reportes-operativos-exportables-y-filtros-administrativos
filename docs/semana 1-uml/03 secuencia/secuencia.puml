@@ -1,0 +1,70 @@
+@startuml
+title Diagrama de Secuencia - ASII-27\nFiltrado y Exportación Reproducible de un Reporte Operativo
+
+actor "Usuario administrativo" as Usuario
+boundary "Interfaz de Reportes" as UI
+control "Módulo de Reportes" as Reportes
+participant "Servicio de Autenticación\ny Autorización" as Auth
+database "Base de Datos" as BD
+
+Usuario -> UI : Seleccionar reporte
+UI -> Reportes : Solicitar reporte
+
+Reportes -> Auth : Validar autenticación y autorización
+Auth --> Reportes : Acceso autorizado
+
+Usuario -> UI : Ingresar filtros administrativos
+UI -> Reportes : Enviar filtros
+
+Reportes -> Reportes : Validar filtros
+
+alt Filtros inválidos
+
+    Reportes --> UI : Error de validación
+    UI --> Usuario : Mostrar mensaje de error
+
+    loop Mientras los filtros sean inválidos
+
+        Usuario -> UI : Corregir filtros
+        UI -> Reportes : Enviar filtros
+        Reportes -> Reportes : Validar filtros
+
+    end
+
+else Filtros válidos
+
+    Reportes -> BD : Consultar reporte con filtros
+    BD --> Reportes : Devolver resultados
+
+    alt Sin resultados
+
+        Reportes --> UI : Resultado vacío
+        UI --> Usuario : Mostrar "Sin resultados"
+
+    else Resultados encontrados
+
+        Reportes --> UI : Resultados filtrados
+        UI --> Usuario : Mostrar resultados
+
+        Usuario -> UI : Solicitar exportación
+        UI -> Reportes : Generar exportación
+
+        Reportes -> Reportes : Generar archivo
+
+        alt Error durante la exportación
+
+            Reportes --> UI : Error de exportación
+            UI --> Usuario : Mostrar mensaje de error
+
+        else Exportación exitosa
+
+            Reportes --> UI : Archivo generado
+            UI --> Usuario : Entregar archivo exportado
+
+        end
+
+    end
+
+end
+
+@enduml
