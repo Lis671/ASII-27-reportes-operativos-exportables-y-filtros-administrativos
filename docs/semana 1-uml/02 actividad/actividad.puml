@@ -4,77 +4,49 @@ title Diagrama de Actividad - ASII-27\nFiltrado y Exportación Reproducible de u
 start
 
 partition "Usuario administrativo" {
-
     :Consultar reporte operativo;
     :Ingresar filtros administrativos;
-
 }
 
 partition "Módulo de Reportes Operativos" {
-
     :Validar filtros;
+}
 
-    if (¿Filtros válidos?) then (Sí)
+while (¿Filtros válidos?) is (No)
 
-        :Ejecutar consulta del reporte;
-
-        if (¿Existen resultados?) then (Sí)
-
-            :Generar resultados filtrados;
-            :Mostrar resultados;
-
-        else (No)
-
-            :Mostrar mensaje\n"Sin resultados";
-            stop
-
-        endif
-
-    else (No)
-
+    partition "Módulo de Reportes Operativos" {
         :Mostrar mensaje de error;
-        
-        partition "Usuario administrativo" {
-            :Corregir filtros;
-        }
+    }
 
-        partition "Módulo de Reportes Operativos" {
-            :Validar filtros;
-        }
+    partition "Usuario administrativo" {
+        :Corregir filtros;
+    }
 
-        while (¿Filtros válidos?) is (No)
-            :Mostrar mensaje de error;
+    partition "Módulo de Reportes Operativos" {
+        :Validar filtros;
+    }
 
-            partition "Usuario administrativo" {
-                :Corregir filtros;
-            }
+endwhile (Sí)
 
-            partition "Módulo de Reportes Operativos" {
-                :Validar filtros;
-            }
-        endwhile (Sí)
+partition "Módulo de Reportes Operativos" {
 
-        :Ejecutar consulta del reporte;
+    :Ejecutar consulta del reporte;
 
-        if (¿Existen resultados?) then (Sí)
+    if (¿Existen resultados?) then (No)
 
-            :Generar resultados filtrados;
-            :Mostrar resultados;
+        :Mostrar mensaje "Sin resultados";
+        stop
 
-        else (No)
+    else (Sí)
 
-            :Mostrar mensaje\n"Sin resultados";
-            stop
-
-        endif
+        :Generar resultados filtrados;
+        :Mostrar resultados;
 
     endif
 }
 
 partition "Usuario administrativo" {
-
     :Solicitar exportación;
-
 }
 
 partition "Módulo de Reportes Operativos" {
@@ -91,13 +63,10 @@ partition "Módulo de Reportes Operativos" {
         stop
 
     endif
-
 }
 
 partition "Usuario administrativo" {
-
     :Recibir archivo exportado;
-
 }
 
 stop
