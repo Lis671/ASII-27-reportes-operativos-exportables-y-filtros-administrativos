@@ -1,0 +1,30 @@
+@startuml
+title Diagrama de Casos de Uso - ASII-27\nReportes Operativos Exportables y Filtros Administrativos
+
+left to right direction
+
+actor "Usuario administrativo" as Usuario
+actor "Servicio de\nAutenticación y Autorización" as Auth
+
+rectangle "Módulo de Reportes Operativos" {
+
+    usecase "CU-01\nConsultar reporte operativo" as CU01
+    usecase "CU-02\nAplicar filtros\nadministrativos" as CU02
+    usecase "CU-03\nVisualizar resultados" as CU03
+    usecase "CU-04\nExportar reporte" as CU04
+
+}
+
+Usuario --> CU01
+Usuario --> CU02
+Usuario --> CU03
+Usuario --> CU04
+
+Auth --> CU01
+Auth --> CU02
+Auth --> CU04
+
+CU01 ..> CU02 : <<include>>
+CU01 ..> CU03 : <<include>>
+
+@enduml
