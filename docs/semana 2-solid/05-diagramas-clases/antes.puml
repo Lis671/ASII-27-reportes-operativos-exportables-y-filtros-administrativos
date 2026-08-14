@@ -1,0 +1,35 @@
+@startuml
+title Diseño ANTES — Filtrado y exportación de reporte operativo (viola OCP)
+
+class ReporteOperativoService {
+  + generar(filtros: array, formato: string): string
+  - exportarCsv(resultados: Collection): string
+  - exportarPdf(resultados: Collection): string
+  .. lógica interna no extraíble ..
+  - if fecha_inicio/fecha_fin ...
+  - if departamento ...
+  - if estado ...
+  - if formato == 'csv' ...
+  - elseif formato == 'pdf' ...
+}
+
+note right of ReporteOperativoService
+  Un nuevo filtro administrativo o un
+  nuevo formato de exportación obliga
+  a MODIFICAR esta clase.
+  Riesgo de romper filtros/formatos
+  que ya funcionan y están probados.
+  ==> Incumple OCP
+end note
+
+class "solicitudes_administrativas" as Tabla <<tabla>> {
+  id
+  folio
+  departamento
+  estado
+  fecha_solicitud
+}
+
+ReporteOperativoService --> Tabla : DB::table(...)
+
+@enduml
