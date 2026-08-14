@@ -5,10 +5,12 @@ namespace App\Providers;
 use App\Contracts\ExportadorReporte;
 use App\Contracts\FiltroReporte;
 use App\Exporters\ExportadorCsv;
+use App\Exporters\ExportadorExcel;
 use App\Exporters\ExportadorPdf;
 use App\Filters\FiltroPorDepartamento;
 use App\Filters\FiltroPorEstado;
 use App\Filters\FiltroPorRangoFecha;
+use App\Filters\FiltroPorTipoSolicitud;
 use App\Services\ReporteOperativoService;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,11 +28,13 @@ class ReporteOperativoServiceProvider extends ServiceProvider
             FiltroPorRangoFecha::class,
             FiltroPorDepartamento::class,
             FiltroPorEstado::class,
+            FiltroPorTipoSolicitud::class, // <- filtro agregado sin tocar el orquestador
         ], FiltroReporte::class);
 
         $this->app->tag([
             ExportadorCsv::class,
             ExportadorPdf::class,
+            ExportadorExcel::class, // <- formato agregado sin tocar el orquestador
         ], ExportadorReporte::class);
 
         $this->app->bind(ReporteOperativoService::class, function ($app) {
