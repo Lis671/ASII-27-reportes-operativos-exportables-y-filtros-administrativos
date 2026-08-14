@@ -1,0 +1,65 @@
+@startuml
+title Diseño DESPUÉS — Filtrado y exportación de reporte operativo (aplica OCP)
+
+interface FiltroReporte {
+  + aplica(clave: string): bool
+  + aplicar(query: Builder, valor: mixed): Builder
+}
+
+interface ExportadorReporte {
+  + formato(): string
+  + exportar(resultados: Collection): string
+}
+
+class FiltroPorRangoFecha implements FiltroReporte
+class FiltroPorDepartamento implements FiltroReporte
+class FiltroPorEstado implements FiltroReporte
+class FiltroPorTipoSolicitud implements FiltroReporte #LightGreen
+
+class ExportadorCsv implements ExportadorReporte
+class ExportadorPdf implements ExportadorReporte
+class ExportadorExcel implements ExportadorReporte #LightGreen
+
+class ReporteOperativoService {
+  - filtros: iterable<FiltroReporte>
+  - exportadores: iterable<ExportadorReporte>
+  + generar(query: Builder, criterios: array, formato: string): string
+  - aplicarFiltros(query: Builder, criterios: array): Builder
+  - resolverExportador(formato: string): ExportadorReporte
+}
+
+class ReporteOperativoServiceProvider {
+  + register(): void
+}
+
+class ReporteOperativoController {
+  + exportar(request: Request): BinaryFileResponse
+}
+
+ReporteOperativoService o-- "0..*" FiltroReporte : depende de la abstracción
+ReporteOperativoService o-- "0..*" ExportadorReporte : depende de la abstracción
+ReporteOperativoServiceProvider ..> ReporteOperativoService : construye e inyecta
+ReporteOperativoServiceProvider ..> FiltroReporte : registra implementaciones
+ReporteOperativoServiceProvider ..> ExportadorReporte : registra implementaciones
+ReporteOperativoController --> ReporteOperativoService : usa
+
+note right of ReporteOperativoService
+  Cerrado a modificación:
+  no vuelve a cambiar cuando
+  se agrega un filtro o un
+  formato de exportación nuevo.
+end note
+
+note bottom of FiltroPorTipoSolicitud
+  Extensión agregada DESPUÉS,
+  sin tocar ReporteOperativoService
+  ni los filtros existentes.
+end note
+
+note bottom of ExportadorExcel
+  Extensión agregada DESPUÉS,
+  sin tocar ReporteOperativoService
+  ni los exportadores existentes.
+end note
+
+@enduml
