@@ -1,0 +1,46 @@
+@startuml
+title Infraestructura de red y servidores — despliegue on-premise
+
+skinparam rectangle {
+  RoundCorner 15
+}
+
+cloud "Internet" as internet
+
+node "Firewall perimetral" as firewall
+
+rectangle "DMZ" {
+  node "Proxy inverso\n(Nginx)" as proxy
+}
+
+rectangle "Red interna de servidores (VLAN servidores)" {
+  node "Servidor de aplicación\nLaravel 12 + PHP-FPM" as app
+  database "Servidor de base de datos\nMySQL/MariaDB" as db
+  node "Servidor de archivos\n(reportes CSV/PDF/XLSX)" as files
+  node "Servidor de respaldo\n(backups programados)" as backup
+}
+
+rectangle "Red administrativa (VLAN admin)" {
+  node "Estaciones de trabajo\ndel personal administrativo" as ws
+}
+
+node "Switch capa 3\n(segmentación VLAN)" as switch
+
+internet --> firewall
+firewall --> proxy
+proxy --> switch
+switch --> app
+switch --> ws
+app --> db
+app --> files
+db --> backup
+files --> backup
+
+note bottom of backup
+  El servidor de respaldo se
+  conecta también a la VLAN de
+  servidores mediante el switch
+  (omitido aquí por claridad).
+end note
+
+@enduml
