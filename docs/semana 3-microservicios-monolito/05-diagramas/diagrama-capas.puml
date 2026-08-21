@@ -1,0 +1,61 @@
+@startuml
+title Micro-HIS — arquitectura en capas (PHP 8.2+ vanilla, sin framework)
+
+package "Presentation" #Paleturquoise {
+  [bin/exportar_reporte.php\n(CLI)] as cli
+  [public/index.php\n(front controller HTTP)] as web
+  [PresentadorResultadoCli] as presCli
+  [MapeadorPeticionWeb] as mapWeb
+}
+
+package "Application" #LightGoldenRodYellow {
+  [FiltrarYExportarReporteOperativo\n(caso de uso)] as appUC
+  [EntradaFiltroReporte / ResultadoExportacion\n(DTOs)] as appDto
+}
+
+package "Domain" #LightGreen {
+  [SolicitudAdministrativa\n(entidad)] as domEnt
+  [CriteriosFiltro\n(regla: rango de fecha)] as domCriterios
+  [FormatoExportacion\n(regla: formato soportado)] as domFormato
+  interface "RepositorioSolicitudesAdministrativas\n(puerto)" as domRepoPort
+  interface "ExportadorReporte\n(puerto)" as domExpPort
+}
+
+package "Persistence" #LightSalmon {
+  [RepositorioSolicitudesAdministrativasPDO] as perRepo
+  [ConexionPDO] as perConn
+  [ExportadorCsvArchivo] as perCsv
+  [ExportadorTxtArchivo] as perTxt
+}
+
+database "SQLite\n(solicitudes_administrativas)" as bd
+folder "storage/reportes\n(csv / txt)" as archivos
+
+cli --> presCli
+cli --> appUC
+web --> mapWeb
+web --> appUC
+
+appUC --> domCriterios
+appUC --> domFormato
+appUC --> domRepoPort
+appUC --> domExpPort
+appUC ..> appDto
+
+perRepo ..|> domRepoPort
+perCsv ..|> domExpPort
+perTxt ..|> domExpPort
+
+perRepo --> perConn
+perConn --> bd
+perCsv --> archivos
+perTxt --> archivos
+
+note bottom of domRepoPort
+  El Dominio define el contrato;
+  Persistence lo implementa.
+  Application depende solo del
+  contrato (Inversión de Dependencias).
+end note
+
+@enduml
