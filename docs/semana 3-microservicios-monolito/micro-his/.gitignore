@@ -1,0 +1,6 @@
+.env
+storage/bd/*.sqlite
+storage/reportes/*.csv
+storage/reportes/*.txt
+!storage/bd/.gitkeep
+!storage/reportes/.gitkeep
