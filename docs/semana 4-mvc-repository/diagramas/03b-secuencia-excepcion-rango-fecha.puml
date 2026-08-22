@@ -1,0 +1,29 @@
+@startuml
+title Módulo 28 — Secuencia: excepción de regla de dominio (rango de fecha inválido)
+
+actor Usuario
+participant "ReporteOperativoController\n(Presentation)" as Ctrl
+participant "FiltrarYExportarReporteOperativo\n(Application)" as UC
+participant "CriteriosFiltro\n(Domain)" as Criterios
+participant "SolicitudAdministrativaRepository\n(puerto Domain)" as RepoSol
+database "PostgreSQL (HOSPITAL)" as BD
+
+Usuario -> Ctrl: GET /reportes/exportar?fecha_inicio=2026-02-01&fecha_fin=2026-01-01
+Ctrl -> UC: ejecutar(EntradaFiltroReporte)
+UC -> Criterios: crear(fechaInicio, fechaFin, ...)
+activate Criterios
+Criterios -> Criterios: valida fechaInicio <= fechaFin
+Criterios --> UC: throw RangoFechaInvalidoException
+deactivate Criterios
+
+note right of RepoSol
+  El repositorio NUNCA se invoca:
+  la regla de dominio se valida
+  antes de tocar PostgreSQL
+  (RN-01 / CA-04).
+end note
+
+UC --> Ctrl: propaga RangoFechaInvalidoException
+Ctrl --> Usuario: 422 Unprocessable Entity\n{"error": "rango de fecha inválido"}
+
+@enduml

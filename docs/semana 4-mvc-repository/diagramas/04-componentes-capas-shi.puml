@@ -1,0 +1,52 @@
+@startuml
+title Módulo 28 — Componentes y capas dentro del SHI federado
+
+skinparam componentStyle rectangle
+
+cloud "CENTRAL" #LightSalmon {
+  [central_user] as CentralUser
+  [hospital_membership] as Membership
+  [Módulo 01\nIdentidad] as Mod01
+  [Módulo 02\nAutorización clínica] as Mod02
+  [cross_access_audit\n(fuera de alcance de mod28)] as CrossAudit
+}
+
+node "HOSPITAL (sucursal N)" #LightGreen {
+
+  package "Módulo 28 — Reportes operativos\nexportables y filtros administrativos" #Paleturquoise {
+    [Presentation\nReporteOperativoController] as Pres
+    [Application\nFiltrarYExportarReporteOperativo] as App
+    [Domain\nCriteriosFiltro / ReporteExportado /\nGeneradorReporteExportable] as Dom
+    [Infrastructure\nEloquent + Fake/InMemory] as Infra
+  }
+
+  database "PostgreSQL HOSPITAL" {
+    [solicitudes_administrativas] as TablaSol
+    [reportes_exportados] as TablaRep
+  }
+}
+
+Mod01 --> CentralUser
+Mod01 --> Membership
+Mod02 ..> Membership : evalúa
+
+Pres --> App
+App --> Dom
+App --> Infra : usa vía\ninterfaces del Dominio
+Infra --> TablaSol
+Infra --> TablaRep
+
+Mod02 ..> Pres : contrato consumido:\ndecisión de autorización\n(fuera de este módulo)
+Mod01 ..> App : contrato consumido:\nUUID lógico del actor\n(ya resuelto, sin llamada en vivo)
+
+TablaRep ..> CrossAudit : posible correlación futura\n(NO implementada en el MVP\nde este módulo — requiere ADR propio)
+
+note bottom of Infra
+  Sin FK remotas hacia CENTRAL.
+  Si CENTRAL o la red fallan,
+  el módulo sigue operando: no
+  depende de una llamada en vivo
+  en su camino principal.
+end note
+
+@enduml

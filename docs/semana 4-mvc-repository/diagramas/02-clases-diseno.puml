@@ -1,0 +1,90 @@
+@startuml
+title Módulo 28 — Diagrama de clases de diseño
+
+package "Presentation" #Paleturquoise {
+  class ReporteOperativoController {
+    + exportar(Request $request): Response
+  }
+}
+
+package "Application" #LightGoldenRodYellow {
+  class FiltrarYExportarReporteOperativo {
+    - solicitudRepo: SolicitudAdministrativaRepository
+    - reporteRepo: ReporteExportadoRepository
+    - generador: GeneradorReporteExportable
+    + ejecutar(EntradaFiltroReporte $entrada): ResultadoExportacion
+  }
+  class EntradaFiltroReporte <<DTO>>
+  class ResultadoExportacion <<DTO>>
+}
+
+package "Domain" #LightGreen {
+  class SolicitudAdministrativa <<entidad>> {
+    + id: int
+    + folio: string
+    + departamento: string
+    + estado: string
+    + fechaSolicitud: DateTimeImmutable
+    + tipoSolicitud: string
+    + hospitalId: string  ' UUID lógico
+  }
+
+  class CriteriosFiltro <<value object>> {
+    + fechaInicio: ?DateTimeImmutable
+    + fechaFin: ?DateTimeImmutable
+    + departamento: ?string
+    + estado: ?string
+    + tipoSolicitud: ?string
+    + crear(...): self
+  }
+
+  class ReporteExportado <<entidad>> {
+    + id: string  ' UUID
+    + usuarioSolicitanteId: string  ' UUID lógico (CENTRAL)
+    + filtrosAplicados: CriteriosFiltro
+    + ordenAplicado: string
+    + corteTemporal: DateTimeImmutable
+    + fechaGeneracion: DateTimeImmutable
+    + totalRegistros: int
+  }
+
+  class GeneradorReporteExportable <<domain service>> {
+    + generar(SolicitudAdministrativa[] $datos, CriteriosFiltro $criterios): ContenidoExportable
+    - escaparValorCsv(string $valor): string
+  }
+
+  interface SolicitudAdministrativaRepository {
+    + buscarPorCriterios(CriteriosFiltro $criterios): SolicitudAdministrativa[]
+  }
+
+  interface ReporteExportadoRepository {
+    + registrarExportacion(ReporteExportado $reporte): void
+  }
+}
+
+package "Infrastructure" #LightSalmon {
+  class EloquentSolicitudAdministrativaRepository
+  class EloquentReporteExportadoRepository
+  class InMemorySolicitudAdministrativaRepository
+  class InMemoryReporteExportadoRepository
+}
+
+ReporteOperativoController --> FiltrarYExportarReporteOperativo
+FiltrarYExportarReporteOperativo --> CriteriosFiltro
+FiltrarYExportarReporteOperativo --> SolicitudAdministrativaRepository
+FiltrarYExportarReporteOperativo --> ReporteExportadoRepository
+FiltrarYExportarReporteOperativo --> GeneradorReporteExportable
+GeneradorReporteExportable --> ReporteExportado
+
+EloquentSolicitudAdministrativaRepository ..|> SolicitudAdministrativaRepository
+InMemorySolicitudAdministrativaRepository ..|> SolicitudAdministrativaRepository
+EloquentReporteExportadoRepository ..|> ReporteExportadoRepository
+InMemoryReporteExportadoRepository ..|> ReporteExportadoRepository
+
+note bottom of GeneradorReporteExportable
+  RN-03: aplica aquí el escape
+  anti-inyección de fórmulas CSV,
+  no en Presentation.
+end note
+
+@enduml

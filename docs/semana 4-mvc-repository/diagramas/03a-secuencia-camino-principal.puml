@@ -1,0 +1,30 @@
+@startuml
+title Módulo 28 — Secuencia: camino principal (filtrado y exportación exitosa)
+
+actor Usuario
+participant "ReporteOperativoController\n(Presentation)" as Ctrl
+participant "FiltrarYExportarReporteOperativo\n(Application)" as UC
+participant "CriteriosFiltro\n(Domain)" as Criterios
+participant "SolicitudAdministrativaRepository\n(puerto Domain)" as RepoSol
+participant "GeneradorReporteExportable\n(Domain)" as Gen
+participant "ReporteExportadoRepository\n(puerto Domain)" as RepoRep
+database "PostgreSQL (HOSPITAL)" as BD
+
+Usuario -> Ctrl: GET /reportes/exportar?filtros...
+Ctrl -> UC: ejecutar(EntradaFiltroReporte)
+UC -> Criterios: crear(fechaInicio, fechaFin, ...)
+Criterios --> UC: CriteriosFiltro válido
+UC -> RepoSol: buscarPorCriterios(criterios)
+RepoSol -> BD: SELECT ... WHERE ... (bindings preparados)
+BD --> RepoSol: filas
+RepoSol --> UC: SolicitudAdministrativa[]
+UC -> Gen: generar(resultados, criterios)
+Gen --> UC: ContenidoExportable (CSV escapado)
+UC -> RepoRep: registrarExportacion(ReporteExportado)
+RepoRep -> BD: INSERT reportes_exportados (transacción)
+BD --> RepoRep: OK
+RepoRep --> UC: OK
+UC --> Ctrl: ResultadoExportacion
+Ctrl --> Usuario: 200 OK + archivo CSV
+
+@enduml

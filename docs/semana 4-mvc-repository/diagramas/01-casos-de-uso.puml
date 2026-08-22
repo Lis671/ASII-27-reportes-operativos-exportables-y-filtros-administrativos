@@ -1,0 +1,33 @@
+@startuml
+title Módulo 28 — Casos de uso: Reportes operativos exportables y filtros administrativos
+
+left to right direction
+
+actor "Personal administrativo\n(usuario autenticado del hospital)" as Usuario
+actor "Módulo de identidad/autorización\n(CENTRAL — externo a este módulo)" as Identidad
+
+rectangle "Límite del sistema: Módulo 28 (HOSPITAL)" {
+  usecase "Filtrar solicitudes\nadministrativas" as UC1
+  usecase "Visualizar resultado\nfiltrado" as UC2
+  usecase "Exportar reporte\n(CSV)" as UC3
+  usecase "Registrar auditoría\nde exportación" as UC4
+  usecase "Rechazar rango de\nfecha inválido" as UC5
+  usecase "Rechazar formato\nno soportado" as UC6
+}
+
+Usuario --> UC1
+UC1 --> UC2 : <<include>>
+UC2 --> UC3
+UC3 --> UC4 : <<include>>
+UC1 ..> UC5 : <<extend>>\n(rango inválido)
+UC3 ..> UC6 : <<extend>>\n(formato inválido)
+
+Identidad --> Usuario : provee UUID de actor\nautenticado (precondición)
+
+note bottom of UC4
+  RN-05 / CA-06: toda exportación
+  exitosa deja un registro
+  inmutable local (HOSPITAL).
+end note
+
+@enduml

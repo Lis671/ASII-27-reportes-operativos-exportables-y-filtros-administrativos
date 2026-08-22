@@ -1,0 +1,55 @@
+@startuml
+title Módulo 28 — Vista de datos (fragmento ER, HOSPITAL local)
+
+skinparam linetype ortho
+
+entity "solicitudes_administrativas" as sol {
+  * id : bigint <<PK>>
+  --
+  * folio : varchar(20) <<UNIQUE>>
+  * departamento : varchar(100)
+  * estado : varchar(30)
+  * fecha_solicitud : date
+  * tipo_solicitud : varchar(50)
+  * hospital_id : uuid <<índice>>
+  created_at : timestamp
+  updated_at : timestamp
+}
+
+entity "reportes_exportados" as rep {
+  * id : uuid <<PK>>
+  --
+  * usuario_solicitante_id : uuid <<índice>>
+  ' UUID lógico -> CENTRAL.central_user (NO es FK real)
+  * filtros_aplicados : jsonb
+  * orden_aplicado : varchar(100)
+  * corte_temporal : timestamp
+  * fecha_generacion : timestamp
+  * total_registros : integer
+  * formato : varchar(10)
+  * hospital_id : uuid <<índice>>
+  created_at : timestamp
+}
+
+sol ||--o{ rep : "filtrado por criterios\n(sin FK real; se referencia\npor los propios filtros, no\npor id de solicitud)"
+
+note right of rep
+  usuario_solicitante_id es un
+  UUID LÓGICO hacia
+  CENTRAL.central_user.
+  No existe FK de PostgreSQL
+  entre bases (regla de la
+  arquitectura federada).
+end note
+
+note right of sol
+  Datos ficticios, sin
+  información clínica.
+  hospital_id delimita la
+  propiedad HOSPITAL: nunca
+  se filtra por un hospital_id
+  distinto al del actor
+  autenticado (CA-08).
+end note
+
+@enduml
