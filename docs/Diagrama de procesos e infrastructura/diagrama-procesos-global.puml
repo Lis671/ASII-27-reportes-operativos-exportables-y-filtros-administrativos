@@ -1,0 +1,37 @@
+@startuml
+title Diagrama de procesos GLOBAL — integración del módulo\n(Reportes operativos exportables y filtros administrativos)
+
+start
+
+:Usuario administrativo;
+
+partition "Módulo de autenticación\n(otro equipo — placeholder)" #LightGray {
+  :Inicia sesión / valida credenciales;
+}
+
+partition "Módulo de reportes operativos y filtros\n(TU MÓDULO — ASII-27)" #Paleturquoise {
+  :Selecciona filtros administrativos\n(rango de fecha, departamento, estado);
+  :Aplica filtros sobre los datos operativos;
+  :Selecciona formato de exportación (csv/pdf/xlsx);
+  :Genera archivo exportado reproducible;
+}
+
+partition "Módulo de auditoría / notificación\n(otro equipo — placeholder)" #LightGray {
+  :Registra evento de exportación;
+  :Notifica al usuario (opcional);
+}
+
+:Base de datos central;
+
+stop
+
+note right
+  Las particiones en gris son marcadores
+  (placeholders). Deben sustituirse por los
+  módulos reales de los demás compañeros
+  cuando se conozca la lista completa del
+  sistema, sin modificar la partición de tu
+  módulo (ASII-27).
+end note
+
+@enduml
