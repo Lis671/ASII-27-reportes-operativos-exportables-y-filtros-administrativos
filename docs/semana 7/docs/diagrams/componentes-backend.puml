@@ -1,0 +1,71 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam monochrome false
+skinparam defaultFontName Arial
+
+title Componentes backend - Micro-HIS reportes operativos (ASII-27)
+
+package "Presentation" #e8eaf6 {
+  [index.php\n(web MVC)] as web
+  [api.php\n(REST /api/v1)] as entradaApi
+  [RequestParser] as parser
+  [ReportController] as ctrlWeb
+  [ApiReporteController] as ctrlApi
+  [FabricaExportadores] as fabrica
+  [RespuestaEscritura] as escritura
+  [CsvEscritura] as csv
+  [JsonEscritura] as json
+  [PdfEscritura\n(planeado RF-05)] as pdf
+  [ImpresionHtml\n(RF-07)] as printv
+  [VistaReporteOperativo] as vista
+}
+
+package "Application" #f3e5f5 {
+  [FiltrarReporteOperativo] as caso
+  [DTO FiltroReporteOperativo] as dto
+}
+
+package "Domain" #fff3e0 {
+  [Admission] as domAdm
+  [AdmissionRepository\n(interfaz / port)] as port
+  [RangoFechas] as rango
+  [TablaReporte] as tabla
+  [DomainRuleViolation] as regla
+}
+
+package "Persistence" #fce4ec {
+  [PdoAdmissionRepository] as pdo
+  [InMemoryAdmissionRepository] as mem
+  [SqliteConnection] as sqlite
+}
+
+web --> ctrlWeb
+entradaApi --> ctrlApi
+web --> parser
+entradaApi --> parser
+parser --> dto
+ctrlWeb --> dto
+ctrlApi --> dto
+ctrlWeb --> caso
+ctrlApi --> caso
+dto --> caso
+caso --> port
+caso --> rango
+caso --> tabla
+rango --> regla
+ctrlWeb --> fabrica
+ctrlApi --> fabrica
+fabrica --> escritura
+escritura --> csv
+escritura --> json
+escritura --> pdf
+escritura --> printv
+ctrlWeb --> vista
+ctrlApi --> vista
+vista --> tabla
+
+port <|.. pdo : implementa
+port <|.. mem : implementa
+pdo --> sqlite
+
+@enduml

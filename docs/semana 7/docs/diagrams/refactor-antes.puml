@@ -1,0 +1,37 @@
+﻿@startuml
+skinparam componentStyle rectangle
+title Antes - acoplamiento de formato, HTML inline y tenant por query (week-05)
+
+package "web" #ffe6e6 {
+  [index.php\nentrada unica y tenant por query] as index
+  [ReportController] as ctrlWeb
+}
+
+package "api" #ffe6e6 {
+  [api.php\nruta API REST] as entradaApi
+  [ApiReporteController] as ctrlApi
+}
+
+package "comun" #fff3e0 {
+  [FabricaExportadores\ncsv o json] as fab
+  [ExportadorCsv] as csv
+  [ExportadorJson] as json
+  [FiltrarReporteOperativo] as caso
+}
+
+index --> ctrlWeb : normaliza + tenant por defecto 1
+ctrlWeb --> ctrlWeb : HTML inline (echo de tabla)
+ctrlWeb --> caso
+ctrlWeb --> fab
+
+entradaApi --> ctrlApi
+ctrlApi --> ctrlApi : 501 para pdf y print
+ctrlApi --> caso
+ctrlApi --> fab
+
+note right
+  HTML de la tabla dentro del controlador;
+  PDF sin puerto unico;
+  tenant elegible por query
+end note
+@enduml

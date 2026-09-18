@@ -1,0 +1,44 @@
+@startuml
+title Secuencia - generar y exportar un reporte operativo (ASII-27)
+
+actor "Admin / Coordinador" as usuario
+participant "RequestParser" as parser
+participant "FiltrarReporteOperativo" as caso
+participant "AdmissionRepository" as repo
+participant "TablaReporte" as tabla
+participant "FabricaExportadores" as fabrica
+participant "RespuestaEscritura" as escritura
+
+usuario -> parser : peticion con filtros y tenant autenticado
+
+activate parser
+parser -> caso : ejecutar(FiltroReporteOperativo)
+deactivate parser
+
+activate caso
+caso -> caso : valida RangoFechas (desde <= hasta)
+
+alt rango invalido
+  caso --> usuario : 422 rango_invalido (DomainRuleViolation)
+else persistencia falla
+  caso --> usuario : 500 persistencia (sin detalle interno)
+else rango valido
+  caso -> repo : admisionesEnRango(rango, tenantId)
+
+  activate repo
+  repo --> caso : list<Admission> del tenant
+  deactivate repo
+
+  caso -> tabla : construye proyeccion ordenada
+  deactivate caso
+
+  usuario -> fabrica : resolver(formato)
+  fabrica -> escritura : nueva RespuestaEscritura
+
+  alt formato csv / json
+    escritura --> usuario : 200 + contenido + X-Request-Id
+  else formato pdf / print (planeado)
+    escritura --> usuario : 501 formato_no_implementado
+  end
+end
+@enduml

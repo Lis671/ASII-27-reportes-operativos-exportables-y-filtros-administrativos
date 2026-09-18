@@ -1,0 +1,37 @@
+@startuml
+skinparam componentStyle rectangle
+title Componentes frontend - Reporte operativo (ASII-27)
+
+package "UI (cliente)" #e8f5e9 {
+  [ReporteOperativoApp] as app
+  [FormFiltros\ndesde / hasta / tipo / tenant] as form
+  [TablaReporte\ncolumnas + filas + estados] as tabla
+  [Paginacion] as pag
+  [FilaDetalle\nCU-08] as detalle
+  [AccionesExportar\nCSV / PDF* / Imprimir] as exportar
+  [EstadoComponente\ncarga / vacio / error / exitosa] as estado
+}
+
+package "HTTP del endpoint (semana 5)" #fff8e1 {
+  [GET /api/v1/reportes/operativos] as endpoint
+  [Cabeceras\nAuthorization Bearer\nX-Tenant-Id] as headers
+}
+
+[axios / fetch] as http
+
+app --> form
+app --> tabla
+app --> pag
+app --> detalle
+app --> exportar
+app --> estado
+form --> app : evento generar(filtro)
+tabla --> estado
+exportar --> estado
+detalle --> tabla
+app --> http
+http --> endpoint
+http --> headers
+endpoint --> http : JSON normalizado\n{columnas, filas, total}
+
+@enduml
