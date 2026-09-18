@@ -1,0 +1,21 @@
+@startuml
+start
+:Reporte operativo: proyeccion de\nsolo lectura en monolito modular;
+if (Carga esperada bajo el umbral\nde 100 RPS?) then (si)
+  :OK carga baja;
+else (no)
+  :Alerta: monitorear carga;
+endif
+if (Latencia p99 bajo el umbral\nde 1500 ms?) then (si)
+  :OK latencia;
+else (no)
+  :Alerta: latencia y capacidad;
+endif
+if (Despliegues por semana: 2 o mas?) then (si)
+  :Activar extraccion del servicio\nreportes-api (contrato igual,\nproyeccion propia);
+  :Monitorear RPS, latencia, cadencia\ny escritura compartida;
+else (no)
+  :DECISION: no dividir esta semana;\nla frontera queda identificada en api.php;
+endif
+stop
+@enduml

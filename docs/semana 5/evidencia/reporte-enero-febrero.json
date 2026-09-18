@@ -1,0 +1,45 @@
+{
+    "columnas": [
+        "ID",
+        "Paciente",
+        "Servicio",
+        "Ingreso",
+        "Egreso",
+        "Estado"
+    ],
+    "filas": [
+        {
+            "ID": "1",
+            "Paciente": "Maria Lopez",
+            "Servicio": "Cardiologia",
+            "Ingreso": "2026-01-05 08:10:00",
+            "Egreso": "2026-01-12 11:00:00",
+            "Estado": "Egresado"
+        },
+        {
+            "ID": "2",
+            "Paciente": "Juan Perez",
+            "Servicio": "Traumatologia",
+            "Ingreso": "2026-01-20 09:00:00",
+            "Egreso": "-",
+            "Estado": "Internado"
+        },
+        {
+            "ID": "3",
+            "Paciente": "Ana Gomez",
+            "Servicio": "Cardiologia",
+            "Ingreso": "2026-02-03 07:45:00",
+            "Egreso": "2026-02-06 18:30:00",
+            "Estado": "Egresado"
+        },
+        {
+            "ID": "5",
+            "Paciente": "Luis Torres",
+            "Servicio": "Neurologia",
+            "Ingreso": "2026-02-10 13:20:00",
+            "Egreso": "-",
+            "Estado": "Internado"
+        }
+    ],
+    "total": 4
+}

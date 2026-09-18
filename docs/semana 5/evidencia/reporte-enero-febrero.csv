@@ -1,0 +1,5 @@
+﻿ID,Paciente,Servicio,Ingreso,Egreso,Estado
+1,"Maria Lopez",Cardiologia,"2026-01-05 08:10:00","2026-01-12 11:00:00",Egresado
+2,"Juan Perez",Traumatologia,"2026-01-20 09:00:00",-,Internado
+3,"Ana Gomez",Cardiologia,"2026-02-03 07:45:00","2026-02-06 18:30:00",Egresado
+5,"Luis Torres",Neurologia,"2026-02-10 13:20:00",-,Internado

@@ -1,0 +1,127 @@
+﻿### GET sin Authorization (401)
+HTTP/1.1 401 Unauthorized
+Host: 127.0.0.1:8099
+Date: Thu, 17 Sep 2026 03:16:43 GMT
+Connection: close
+X-Powered-By: PHP/8.2.33
+X-Request-Id: cfad4b46ce2436f6
+Content-Type: application/json; charset=utf-8
+
+{
+    "error": "no_autorizado",
+    "detail": "Falta la cabecera Authorization."
+}
+
+### GET sin X-Tenant-Id (400)
+HTTP/1.1 400 Bad Request
+Host: 127.0.0.1:8099
+Date: Thu, 17 Sep 2026 03:16:43 GMT
+Connection: close
+X-Powered-By: PHP/8.2.33
+X-Request-Id: 6c3130a3cde994e3
+Content-Type: application/json; charset=utf-8
+
+{
+    "error": "request_invalido",
+    "detail": "La cabecera X-Tenant-Id es obligatoria y numerica."
+}
+
+### GET tenant distinto (403)
+HTTP/1.1 403 Forbidden
+Host: 127.0.0.1:8099
+Date: Thu, 17 Sep 2026 03:16:43 GMT
+Connection: close
+X-Powered-By: PHP/8.2.33
+X-Request-Id: f96907c3d7468dd3
+Content-Type: application/json; charset=utf-8
+
+{
+    "error": "tenant_no_permitido",
+    "detail": "El tenant de la cabecera no coincide con el token."
+}
+
+### GET rango invertido (422)
+HTTP/1.1 422 Unknown Status Code
+Host: 127.0.0.1:8099
+Date: Thu, 17 Sep 2026 03:16:43 GMT
+Connection: close
+X-Powered-By: PHP/8.2.33
+X-Request-Id: 863669f32017eb3f
+Content-Type: application/json; charset=utf-8
+
+{
+    "error": "rango_invalido",
+    "detail": "El rango de fechas no respeta la regla desde <= hasta."
+}
+
+### GET rango valido JSON (200)
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8099
+Date: Thu, 17 Sep 2026 03:16:43 GMT
+Connection: close
+X-Powered-By: PHP/8.2.33
+X-Request-Id: 0199265166dda936
+Content-Type: application/json; charset=utf-8
+
+{
+    "columnas": [
+        "ID",
+        "Paciente",
+        "Servicio",
+        "Ingreso",
+        "Egreso",
+        "Estado"
+    ],
+    "filas": [
+        {
+            "ID": "1",
+            "Paciente": "Maria Lopez",
+            "Servicio": "Cardiologia",
+            "Ingreso": "2026-01-05 08:10:00",
+            "Egreso": "2026-01-12 11:00:00",
+            "Estado": "Egresado"
+        },
+        {
+            "ID": "2",
+            "Paciente": "Juan Perez",
+            "Servicio": "Traumatologia",
+            "Ingreso": "2026-01-20 09:00:00",
+            "Egreso": "-",
+            "Estado": "Internado"
+        },
+        {
+            "ID": "3",
+            "Paciente": "Ana Gomez",
+            "Servicio": "Cardiologia",
+            "Ingreso": "2026-02-03 07:45:00",
+            "Egreso": "2026-02-06 18:30:00",
+            "Estado": "Egresado"
+        },
+        {
+            "ID": "5",
+            "Paciente": "Luis Torres",
+            "Servicio": "Neurologia",
+            "Ingreso": "2026-02-10 13:20:00",
+            "Egreso": "-",
+            "Estado": "Internado"
+        }
+    ],
+    "total": 4
+}
+
+### GET rango valido CSV (200)
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8099
+Date: Thu, 17 Sep 2026 03:16:43 GMT
+Connection: close
+X-Powered-By: PHP/8.2.33
+X-Request-Id: d3aa3dc0cd032ba9
+Content-Type: text/csv; charset=utf-8
+Content-Disposition: attachment; filename="reporte-operativo.csv"
+
+´╗┐ID,Paciente,Servicio,Ingreso,Egreso,Estado
+1,"Maria Lopez",Cardiologia,"2026-01-05 08:10:00","2026-01-12 11:00:00",Egresado
+2,"Juan Perez",Traumatologia,"2026-01-20 09:00:00",-,Internado
+3,"Ana Gomez",Cardiologia,"2026-02-03 07:45:00","2026-02-06 18:30:00",Egresado
+5,"Luis Torres",Neurologia,"2026-02-10 13:20:00",-,Internado
+

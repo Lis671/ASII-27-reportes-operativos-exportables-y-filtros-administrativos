@@ -1,0 +1,34 @@
+@startuml
+actor "Administrador / Coordinador" as usuario
+participant "Cliente (navegador o script)" as cliente
+participant "API REST\n/api/v1" as api
+participant "FiltrarReporteOperativo" as caso
+participant "AdmissionRepository\n(PDO / InMemory)" as repo
+database "HIS his.sqlite" as bd
+
+usuario -> cliente: pide reporte (desde, hasta, tenant)
+cliente -> api: GET /reportes/operativos\n(Bearer + X-Tenant-Id)
+activate api
+api -> caso: FiltroReporteOperativo
+activate caso
+caso -> repo: admisionesEnRango(rango, tenant)
+activate repo
+repo -> bd: SELECT ... (sentencia preparada)
+bd --> repo: filas
+repo --> caso: list<Admission>
+deactivate repo
+caso --> api: TablaReporte
+deactivate caso
+
+alt formato csv
+  api --> cliente: 200 text/csv + X-Request-Id
+else formato json
+  api --> cliente: 200 application/json + X-Request-Id
+else regla de dominio violada
+  api --> cliente: 422 rango_invalido
+else persistencia falla
+  api --> cliente: 500 persistencia (sin detalle)
+end
+deactivate api
+cliente -> usuario: reporte listo
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+skinparam actorStyle awesome
+actor "Admin / Coordinador" as usuario
+rectangle "Cliente\n(navegador o script)" as cliente
+rectangle "API REST /api/v1" as api
+
+package "Micro-HIS reportes" {
+  [ApiReporteController]
+  [FiltrarReporteOperativo]
+  [AdmissionRepository\n(interfaz)]
+}
+
+database "Repositorio de datos\ncompartido del HIS" as his
+
+usuario --> cliente
+cliente --> api : GET /reportes/operativos
+api --> ApiReporteController
+ApiReporteController --> FiltrarReporteOperativo
+FiltrarReporteOperativo --> AdmissionRepository : depende de la interfaz
+AdmissionRepository --> his : solo lectura, tenant aislado
+@enduml
