@@ -1,0 +1,31 @@
+@startuml
+salt
+{
+  {T
+  +----------------------+--------------------------+--------+
+  | SHI - Reportes op    |   Coordinador admin      | [Salir]|
+  +----------------------+--------------------------+--------+
+  }
+  ==
+  {T
+  +------------+-------------------------------------------+
+  |  FILTROS (RF-02)                                        |
+  | Desde      | [2026-02-01]   Hasta | [2026-02-29]        |
+  | Tipo       | [Admisiones]           | [Buscar]          |
+  +------------+-------------------------------------------+
+  }
+  ==
+  {T
+  +-----------------------------+--------------------------------+
+  | (A) ESTADO VACIO (RF-03)    | (B) ERROR (RNF-08)            |
+  |                             |                               |
+  | icono: sin resultados       | icono: error de red           |
+  | "Sin resultados para el     | "No pudimos cargar el         |
+  |  filtro indicado"           |  reporte"                     |
+  |   [Volver a filtros]        |   [Reintentar]                |
+  |  los filtros se conservan   |   [Ajustar filtros]           |
+  |                             |   filtros intactos            |
+  +-----------------------------+--------------------------------+
+  }
+}
+@enduml

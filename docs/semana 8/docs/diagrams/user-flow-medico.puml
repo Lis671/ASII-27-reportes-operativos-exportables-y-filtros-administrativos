@@ -1,0 +1,23 @@
+@startuml
+title User flow (c) - Personal medico (consulta de solo lectura)
+
+start
+:Medico consulta el modulo de reportes operativos;
+
+if (rol autorizado? Medico) then (si)
+  :Ve la tabla de admisiones como consulta (RF-11);
+  :Botones de exportacion ocultos (no descarga);
+else (no)
+  :403 sin permiso (RNF-08);
+endif
+
+:Consulta el detalle de un registro (CU-08 - solo lectura);
+
+if (API rechaza descarga por rol?) then (si)
+  :Mensaje 403 explicito;\nretorno a la tabla visible (RNF-08);
+else (no)
+  :Tabla visible sin acciones de exportacion;
+endif
+
+stop
+@enduml

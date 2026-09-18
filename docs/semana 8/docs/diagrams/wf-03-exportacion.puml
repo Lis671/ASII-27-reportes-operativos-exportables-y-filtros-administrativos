@@ -1,0 +1,36 @@
+@startuml
+salt
+{
+  {T
+  +------------------------------------------------------------+
+  | DIALOGO EXPORTAR (RF-06 / RF-05)                           |
+  +------------------------------------------------------------+
+  | "Exportar reporte operativo"                                |
+  | "Se exporta exactamente lo que se ve (RF-10)"               |
+  | ( ) CSV    -> reporte-operativo.csv   (BOM UTF-8, RNF-07)   |
+  | (o) PDF    -> reporte-operativo.pdf   (filtros visibles)    |
+  | [Exportar]   [Cancelar]                                     |
+  +------------------------------------------------------------+
+  }
+  ==
+  {T
+  +------------------------------------------------------------+
+  | IMPRIMIR (RF-07)                                            |
+  +------------------------------------------------------------+
+  | "Imprimir tabla visible"                                    |
+  | "Vista previa del navegador con la tabla (vista imprimible)"|
+  | [Imprimir]   [Cancelar]                                     |
+  +------------------------------------------------------------+
+  }
+  ==
+  {T
+  +------------------------------------------------------------+
+  | EXITO (RNF-12)                                              |
+  +------------------------------------------------------------+
+  | "CSV descargado: reporte-operativo.csv"                     |
+  | "con la tabla y los filtros aplicados"                      |
+  | "queda registrado en auditoria: quien, cuando, formato"     |
+  +------------------------------------------------------------+
+  }
+}
+@enduml

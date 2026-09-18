@@ -1,0 +1,26 @@
+@startuml
+title User flow (a) - Admin hospitalario (uso completo)
+
+start
+:Admin ingresa al modulo "Reportes operativos"\n(tenant desde contexto autenticado - RNF-01);
+
+if (rol autorizado? Admin) then (si)
+  :Ajusta filtros desde / hasta / tipo / tenant (RF-02);
+  :Solicita reporte - estado de carga;
+  :Tabla paginada con total y orden determinista (RF-03, RF-10);
+else (no)
+  :403 sin permiso - se ocultan acciones (RNF-08);
+endif
+
+:Revisa fila y abre el detalle de un registro (CU-08 - RF-11);
+
+if (desea exportar?) then (CSV / PDF / Imprimir)
+  :Exporta exactamente lo visible (RF-10);
+  :CSV con BOM UTF-8 (RF-06) o PDF con filtros (RF-05) o vista imprimible (RF-07);
+  :Auditoria de la exportacion (RNF-12);
+else (no exporta)
+  :Fin sin descarga;
+endif
+
+stop
+@enduml

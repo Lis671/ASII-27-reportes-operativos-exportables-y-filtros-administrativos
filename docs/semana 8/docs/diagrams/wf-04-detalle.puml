@@ -1,0 +1,22 @@
+@startuml
+salt
+{
+  {T
+  +------------------------------------------------------------+
+  | DETALLE DE ADMISION #12 - M. Rios     [Volver a la tabla]  |
+  +------------------------------------------------------------+
+  | Paciente       | Maria Rios G.                             |
+  | Identificador  | 000-1234-5678                             |
+  | Servicio       | Urgencias                                 |
+  | Ingreso        | 2026-01-02 08:14                          |
+  | Egreso         | 2026-01-04 11:05                          |
+  | Estado         | Alta                                       |
+  | Notas          | Gastroenteritis aguda (preliminar)        |
+  | Acciones       | (solo lectura - RF-11)                    |
+  +------------------------------------------------------------+
+  }
+  ==
+  "Consulta de solo lectura del dato fuente (RF-11)."
+  "Visible para Admin, Coordinador, Medico y Auditor (CU-08)."
+}
+@enduml

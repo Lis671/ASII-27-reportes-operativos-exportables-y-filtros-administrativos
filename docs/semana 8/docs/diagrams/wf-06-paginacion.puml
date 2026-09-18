@@ -1,0 +1,26 @@
+@startuml
+salt
+{
+  {T
+  +------------------------------------------------------------+
+  | RESULTADOS - 12 admisiones encontradas                     |
+  +------------------------------------------------------------+
+  | Paginas: < 1 2 3 >     mostrando 1-10 de 12 (RF-03)        |
+  +------------------------------------------------------------+
+  }
+  ==
+  {T
+  +---------+----------+----------+----------+----------+----------+
+  | #       | Paciente | Servicio | Ingreso  | Egreso   | Estado   |
+  +---------+----------+----------+----------+----------+----------+
+  | 1       | M. Rios  | Urgencias| 2026-01-02|2026-01-04|    Alta  |
+  | 2       | J. Lema  | Cirugia  | 2026-01-03|2026-01-08|    Alta  |
+  | 3       | P. Ortiz |Pediatria | 2026-01-03|2026-01-06|    Alta  |
+  | ...     | (11 a 12 en paginas 2-3)                          |
+  +---------+----------+----------+----------+----------+----------+
+  }
+  ==
+  "Orden estable y reproducible: admitted_at asc, id asc (RF-10)."
+  "Base de la exportacion 'lo visible' y de la trazabilidad (RNF-12)."
+}
+@enduml

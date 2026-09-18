@@ -1,0 +1,30 @@
+@startuml
+title User flow (b) - Coordinador administrativo (filtra y exporta CSV)
+
+start
+:Coordinador ingresa al modulo "Reportes operativos";
+
+if (rol autorizado? Coordinador) then (si)
+  :Ve filtros completos (RF-02) y la tabla paginada (RF-03);
+  :Acciones de exportacion: solo CSV (RF-06);\nPDF e impresion ocultos (WF-05);
+else (no)
+  :403 sin permiso (RNF-08);
+endif
+
+:Revisa un registro del reporte (solo lectura - RF-11);
+
+if (exporta CSV?) then (si)
+  :Descarga CSV con los filtros aplicados (RF-10);
+  :Auditoria de la exportacion (RNF-12);
+else (no)
+  :Fin sin descarga;
+endif
+
+if (fuerza PDF o Imprimir?) then (si)
+  :Backend responde 403 con mensaje explicito;\nse conservan los filtros (RNF-08);
+else (no)
+  :Flujo normal;
+endif
+
+stop
+@enduml

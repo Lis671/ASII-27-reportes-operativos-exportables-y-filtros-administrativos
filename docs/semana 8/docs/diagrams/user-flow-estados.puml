@@ -1,0 +1,31 @@
+@startuml
+title Estados transversales - vacio, error y permiso (RNF-08)
+
+start
+:usuario solicita reporte (GET /api/v1/reportes/operativos);
+
+if (fecha desde mayor que hasta?) then (si)
+  :422 explicito en el formulario - datos conservados;
+else (no)
+  :Peticion valida;
+endif
+
+if (tipo de respuesta de la API?) then (OK)
+  :Tabla llena o vacia;
+elseif (red o timeout) then
+  :Error recuperable - se conservan los filtros;
+  :acciones: Reintentar o Ajustar filtros (RNF-03);
+elseif (403 por rol) then
+  :Mensaje explicito - acciones ocultas (WF-05, RNF-08);
+else (fallo interno)
+  :500 sin detalle interno - mensaje generico;
+endif
+
+if (sin resultados?) then (si)
+  :Estado vacio - CTA volver a filtros (RF-03);
+else (no)
+  :Tabla paginada con total (RF-03, RF-10);
+endif
+
+stop
+@enduml

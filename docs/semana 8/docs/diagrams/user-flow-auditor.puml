@@ -1,0 +1,28 @@
+@startuml
+title User flow (d) - Auditor (consulta y trazabilidad CSV)
+
+start
+:Auditor consulta el modulo de reportes operativos\n(solo lectura - RF-11);
+
+if (rol autorizado? Auditor) then (si)
+  :Ve filtros y tabla paginada (RF-03);
+  :Exportacion disponible: solo CSV (RF-06);\nPDF e impresion ocultos (WF-05);
+else (no)
+  :403 sin permiso (RNF-08);
+endif
+
+if (exporta CSV?) then (si)
+  :Verifica que el CSV coincide con lo visible (RF-10);
+  :Registro de trazabilidad: quien, cuando,\nfiltros y formato (RNF-12);
+else (no)
+  :Consume sin exportar;
+endif
+
+if (falla la red al consultar?) then (si)
+  :Error recuperable - reintentar\nmanteniendo los filtros (RNF-03, RNF-08);
+else (no)
+  :Flujo normal;
+endif
+
+stop
+@enduml
