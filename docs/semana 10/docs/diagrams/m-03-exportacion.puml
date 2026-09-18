@@ -1,0 +1,31 @@
+@startuml
+salt
+{
+  {T
+  +------------------------------------+
+  | EXPORTAR (Admin)                   |
+  | Se exporta lo que se ve (RF-10)    |
+  | (o) CSV    reporte-operativo      |
+  | ( ) PDF    con filtros (RF-05)     |
+  | [Confirmar]   [Cancelar]           |
+  +------------------------------------+
+  }
+  ==
+  {T
+  +------------------------------------+
+  | IMPRIMIR (Admin)                   |
+  | Vista previa de la tabla visible   |
+  | [Imprimir]   [Cancelar]            |
+  +------------------------------------+
+  }
+  ==
+  {T
+  +------------------------------------+
+  | POR ROL                            |
+  | Coordinador: solo CSV (H-04/05)    |
+  | Auditor: solo CSV (trazabilidad)   |
+  | Medico: nada (oculto)              |
+  +------------------------------------+
+  }
+}
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+salt
+{
+  {T
+  +------------------------------------+
+  | <= Detalle - M. Rios               |
+  +------------------------------------+
+  | Paciente       | Maria Rios G      |
+  | ID             | 000-1234-5678     |
+  | Servicio       | Urgencias         |
+  | Ingreso        | 2026-01-02        |
+  | Egreso         | 2026-01-04        |
+  | Estado         | Alta              |
+  | Notas          | Gastroent. (prel) |
+  +------------------------------------+
+  }
+  ==
+  | consulta de solo lectura (RF-11)   |
+  ==
+  {T
+  +------------------------------------+
+  | [Volver al reporte]                |
+  +------------------------------------+
+  }
+}
+@enduml

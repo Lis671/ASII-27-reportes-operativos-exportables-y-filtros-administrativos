@@ -1,0 +1,32 @@
+@startuml
+salt
+{
+  {T
+  +------------------------------------+
+  | <= Reportes operativos   [usuario] |
+  +------------------------------------+
+  }
+  ==
+  {T
+  +--------------------------------------------------------+
+  | OFF/ERROR DE RED (RNF-03, RNF-08)                      |
+  | No pudimos cargar el reporte (red debil).              |
+  | [Reintentar]  [Ajustar filtros]                        |
+  | los filtros se conservan                               |
+  | (la ultima tabla quedo en cache)                       |
+  +--------------------------------------------------------+
+  }
+  ==
+  | reintentos: maximo 3 con backoff (H-02) |
+  | exportacion encolada si estaba offline  |
+  | queda trazada: quien/cuando/formato     |
+  | (RNF-12)                                 |
+  ==
+  {T
+  +--------------------------------------------------------+
+  | PENDIENTE DE SINCRONIZAR                               |
+  | CSV encolado - se descargara al reconectarse           |
+  +--------------------------------------------------------+
+  }
+}
+@enduml
