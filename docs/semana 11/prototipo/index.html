@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASII-27 · Reportes operativos — Prototipo navegable</title>
+<style>
+  :root{
+    --cr:#8f101c; --ok:#1b7f3b; --wa:#8a5a00; --bg:#eef1f5; --card:#fff; --txt:#1c1e21;
+    --muted:#5f6368; --line:#d3d8de; --focus:#0b6bcb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  a.skip{position:absolute;left:-999px;top:0}
+  a.skip:focus{left:8px;top:8px;background:#fff;color:var(--cr);padding:8px 12px;z-index:99;border-radius:6px}
+  header{background:#102a43;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:1.05rem;margin:0}
+  header .sub{font-size:.78rem;color:#9fb6c9}
+  header select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line)}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 110px}
+  nav.side{float:left;width:210px;margin-right:18px}
+  nav.side a{display:block;padding:9px 12px;margin:3px 0;border-radius:8px;color:var(--txt);text-decoration:none}
+  nav.side a.active{background:#d9e6f5;color:var(--cr);font-weight:700}
+  main{margin-left:228px}
+  .view{display:none}
+  .view.active{display:block;animation:fade .2s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  h2{font-size:1.1rem;margin:0 0 12px}
+  p{margin:.4rem 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+  legend{font-weight:700;padding:0 6px}
+  label{display:inline-block;margin:8px 6px 4px 0;font-weight:600}
+  input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;min-height:40px}
+  button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  button.primary{background:var(--cr);border-color:var(--cr);color:#fff}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{background:#eef3f9;font-size:.85rem}
+  .rows td a{color:var(--cr)}
+  .pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .pager span{min-width:34px;height:40px;line-height:40px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+  .pager span.cur{background:var(--cr);color:#fff;border-color:var(--cr)}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;border:2px solid}
+  .pill.ok{color:#0f4a24;background:#e3f5e9;border-color:var(--ok)}
+  .pill.active{color:#5c3a00;background:#fff4e0;border-color:var(--wa)}
+  .alert{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:14px 16px;border-radius:10px;border-left:6px solid;font-weight:600}
+  .alert.crit{background:#fcebea;border-left-color:var(--cr);color:#6d0f1d}
+  .alert.ok{background:#e3f5e9;border-left-color:var(--ok);color:#0f4a24}
+  .alert p{margin:0;font-weight:400}
+  .bottombar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .sheet{display:none;position:fixed;inset:0;z-index:50;background:rgba(16,42,67,.45)}
+  .sheet.open{display:block}
+  .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:18px;max-width:520px;margin:0 auto}
+  #toast{position:fixed;top:14px;right:14px;z-index:60;max-width:320px}
+  #toast>div{background:#123;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:8px;border-left:6px solid var(--ok)}
+  #toast>div.err{border-left-color:#ffb4ad;background:#22080a;color:#ffe9e7}
+  .offstate{display:none}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap}
+  @media (max-width:767px){
+    nav.side{display:none}
+    main{margin-left:0}
+    table.desktop{display:none}
+    .cards{display:block}
+    .cardrow{min-height:64px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+    .cardrow:last-child{border-bottom:none}
+  }
+  @media (min-width:768px){ .cards{display:flex;flex-direction:column} }
+  @media print{ .bottombar,nav.side,header select{display:none} }
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important} }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header>
+  <div><h1>SHI · Reportes operativos</h1><div class="sub">Tenant: Hospital Central (contexto autenticado · RNF-01)</div></div>
+  <label for="rolSel" style="color:#9fb6c9">Rol (síntesis)</label>
+  <select id="rolSel" aria-label="Rol (síntesis)">
+    <option>Admin hospitalario</option>
+    <option>Coordinador administrativo</option>
+    <option>Personal médico</option>
+    <option>Auditor</option>
+  </select>
+</header>
+
+<div class="wrap">
+  <nav class="side" aria-label="Navegación del módulo">
+    <a href="#reporte" data-r="reporte">Reporte operativo</a>
+    <a href="#exportar" data-r="exportar">Exportar</a>
+    <a href="#offline" data-r="offline">Simular sin conexión</a>
+    <a href="#403" data-r="403">Ver 403 (rol)</a>
+  </nav>
+  <main id="contenido">
+
+    <section class="view" id="view-reporte" aria-labelledby="h-reporte">
+      <h2 id="h-reporte">Reporte operativo — filtros y tabla</h2>
+      <fieldset>
+        <legend>Filtros (RF-02)</legend>
+        <label for="fDesde">Desde</label><input id="fDesde" type="date" value="2026-01-01">
+        <label for="fHasta">Hasta</label><input id="fHasta" type="date" value="2026-01-31">
+        <label for="fTipo">Tipo</label>
+        <select id="fTipo"><option>Admisiones</option><option>Egresos</option></select>
+        <div class="btnrow" style="margin-top:10px">
+          <button class="primary" id="btnBuscar">Buscar</button>
+          <button id="btnErr">Simular 422 rango inválido</button>
+        </div>
+      </fieldset>
+      <div class="alert crit" id="alertaRango" role="alert" hidden>
+        <div><span>422 · rango inválido</span><p>Ajusta Desde ≤ Hasta. Los datos que escribiste se conservan (RNF-08).</p></div>
+      </div>
+      <div class="alert ok" id="alertaOk" role="alert" hidden>
+        <div><span>Reporte cargado</span><p id="alertaOkMsg">12 admisiones encontradas · orden determinístico (RF-10).</p></div>
+      </div>
+      <div class="alert crit" id="alerta403" role="alert" hidden>
+        <div><span>403 · no autorizado</span><p id="alerta403Msg">Su rol no permite esta exportación. <a href="#403">¿Por qué? → ayuda</a></p></div>
+      </div>
+      <p><strong>RESULTADOS</strong> · <span id="total">12 admisiones</span></p>
+      <table class="desktop" aria-label="Reporte operativo">
+        <thead><tr><th>#</th><th>Paciente</th><th>Servicio</th><th>Ingreso</th><th>Egreso</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody class="rows" id="rows"></tbody>
+      </table>
+      <div class="cards" id="cards" aria-label="Admisiones (tarjetas)"></div>
+      <div class="pager" id="pager" aria-label="Paginación"></div>
+    </section>
+
+    <section class="view" id="view-detalle" aria-labelledby="h-detail" hidden>
+      <h2 id="h-detail">Detalle de admisión (CU-08)</h2>
+      <div class="card" id="detalleCard"></div>
+      <button id="btnVolver">Volver al reporte</button>
+    </section>
+
+    <section class="view" id="view-exportar" aria-labelledby="h-exp" hidden>
+      <h2 id="h-exp">Exportar e imprimir (RF-05/06/07)</h2>
+      <div class="card">
+        <p><strong>Se exporta exactamente lo que se ve</strong> (RF-10).</p>
+        <div class="btnrow">
+          <button id="btnCsv">Descargar CSV (RF-06)</button>
+          <button id="btnPdf">Descargar PDF (RF-05, planeado)</button>
+          <button id="btnPrint">Imprimir (RF-07)</button>
+        </div>
+        <p id="exportHint" class="sub">Según rol: Coordinador/Auditor solo CSV.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-403" aria-labelledby="h-403" hidden>
+      <h2 id="h-403">403 · no autorizado (error crítico)</h2>
+      <div class="alert crit" role="alert">
+        <div><span>Su rol: <span id="rolActualInVista">—</span></span>
+        <p>No autorizado para exportar PDF en este módulo. PDF e impresión quedan reservados al
+        Admin hospitalario; su matriz de permisos se afina en integración (semanas 13-15).</p>
+        <p>La tabla visible <strong>se conserva</strong> (RNF-08).</p>
+        <button id="btnVolver403">Volver al reporte</button>
+      </div></div>
+    </section>
+
+    <section class="view" id="view-offline" aria-labelledby="h-off" hidden>
+      <h2 id="h-off">Conexión limitada (RNF-03)</h2>
+      <div class="alert crit" role="alert">
+        <div><span>Offline / error de red</span>
+        <p>No pudimos cargar el reporte. Los filtros <strong>se conservan</strong>; reintento
+        automático (máx. 3, backoff). La última tabla queda en caché.</p>
+        <div class="btnrow" style="margin-top:8px">
+          <button class="primary" id="btnRetry">Reintentar</button>
+          <button id="btnBack">Volver al reporte</button>
+        </div>
+      </div></div>
+    </section>
+
+  </main>
+</div>
+
+<div class="bottombar" id="bottomBar">
+  <button id="barCsv">Exportar CSV</button>
+  <button id="barMas">Más…</button>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="panel">
+    <h3 id="sheetTitle">Exportar reporte operativo</h3>
+    <div class="alert ok"><div><span>Lo visible</span><p>Se exporta exactamente lo que ves (RF-10).</p></div></div>
+    <div class="btnrow">
+      <button class="primary" id="sheetCsv">Confirmar CSV</button>
+      <button class="primary" id="sheetPdf">Confirmar PDF</button>
+      <button id="sheetCancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" aria-live="polite"></div>
+
+<script>
+  "use strict";
+  var DATOS = [
+    ["M. Ríos","Urgencias","2026-01-02","2026-01-04","Alta"],
+    ["J. Lema","Cirugía","2026-01-03","2026-01-08","Alta"],
+    ["P. Ortiz","Pediatría","2026-01-03","2026-01-06","Alta"],
+    ["L. Vela","Urgencias","2026-01-05","2026-01-05","Alta"],
+    ["A. Cruz","Medicina","2026-01-06","2026-01-12","Alta"],
+    ["R. Soto","Cirugía","2026-01-09","2026-01-11","Alta"],
+    ["T. Gil","Medicina","2026-01-10","2026-01-14","En seguimiento"],
+    ["N. Díaz","Urgencias","2026-01-12","2026-01-13","Alta"],
+    ["C. Ruiz","Ginecología","2026-01-15","2026-01-17","Alta"],
+    ["J. Mora","Medicina","2026-01-16","2026-01-20","En seguimiento"],
+    ["E. Silva","Pediatría","2026-01-20","2026-01-22","Alta"],
+    ["F. Quirós","Urgencias","2026-01-22","2026-01-25","Alta"]
+  ];
+  var PAGE = 10, page = 1;
+  var state = { role: "Admin hospitalario", filtros: { desde: "2026-01-01", hasta: "2026-01-31", tipo: "Admisiones" }, cache: null };
+
+  function $(id){ return document.getElementById(id); }
+  function toast(texto, err){
+    var d = document.createElement("div");
+    if (err) d.className = "err";
+    d.textContent = texto;
+    $("toast").appendChild(d);
+    setTimeout(function(){ d.remove(); }, 4000);
+  }
+  function perms(){
+    var r = state.role;
+    return { csv: r !== "Personal médico", pdf: r === "Admin hospitalario", print: r === "Admin hospitalario" };
+  }
+  function setRole(role){
+    state.role = role;
+    var p = perms();
+    $("barCsv").style.display = p.csv ? "" : "none";
+    $("barMas").disabled = !(p.pdf || p.print);
+    $("btnCsv").style.display = p.csv ? "" : "none";
+    $("btnPdf").style.display = p.pdf ? "" : "none";
+    $("btnPrint").style.display = p.print ? "" : "none";
+    $("alertaOk").hidden = true;
+    var hint = "Según rol: Admin → CSV/PDF/Imprimir; Coordinador/Auditor → solo CSV; Médico → ninguno.";
+    $("exportHint").textContent = hint;
+    $("alerta403").hidden = true;
+    if ($("rolActualInVista")) $("rolActualInVista").textContent = role;
+  }
+  function roles(){ return ["Admin hospitalario","Coordinador administrativo","Personal médico","Auditor"]; }
+
+  function dataVista(){
+    var desde = state.filtros.desde, hasta = state.filtros.hasta;
+    return DATOS.filter(function(r){ return r[2] >= desde && r[2] <= hasta; });
+  }
+  function filas(){
+    var rows = dataVista(), start = (page-1)*PAGE;
+    return rows.slice(start, start+PAGE);
+  }
+  function mostrarTabla(){
+    var rows = filas(), total = dataVista().length, pages = Math.max(1, Math.ceil(total/PAGE));
+    if (page > pages) page = pages;
+    var inicio = (page-1)*PAGE + 1, fin = Math.min(page*PAGE, total);
+    $("total").textContent = total + " admisiones · mostrando " + inicio + "-" + fin + " de " + total;
+    var t = "";
+    rows.forEach(function(r, i){
+      t += "<tr><td>" + (inicio+i) + "</td><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] +
+           "</td><td>" + r[3] + "</td><td><span class=\"pill " + (r[4]==="Alta"?"ok":"active") + "\">" + r[4] +
+           "</span></td><td><a href=\"#detalle/" + (inicio+i) + "\">Ver (CU-08)</a></td></tr>";
+    });
+    $("rows").innerHTML = t || "<tr><td colspan=\"7\">Sin resultados para el filtro indicado.</td></tr>";
+    var c = "";
+    rows.forEach(function(r, i){
+      c += "<div class=\"cardrow\"><div><strong>" + r[0] + "</strong> · " + r[1] +
+           "<div class=\"sub\">Ing " + r[2].slice(5) + " · Egr " + r[3].slice(5) + " · " + r[4] +
+           "</div></div><a href=\"#detalle/" + (inicio+i) + "\">Ver</a></div>";
+    });
+    $("cards").innerHTML = c || "<div class=\"cardrow\">Sin resultados.</div>";
+    var p = "";
+    for (var i=1;i<=pages;i++){ p += "<span class=\"" + (i===page?"cur":"") + "\">" + i + "</span>"; }
+    $("pager").innerHTML = p + " <span>Página " + page + " de " + pages + " (RF-10)</span>";
+    state.cache = { total: total, rows: rows.slice() };
+  }
+  function csv(){
+    var rows = dataVista();
+    var head = "Paciente;Servicio;Ingreso;Egreso;Estado";
+    var body = rows.map(function(r){ return r.join(";"); }).join("\n");
+    var blob = new Blob(["\uFEFF" + head + "\n" + body], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "reporte-operativo.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("CSV descargado (BOM UTF-8 · RNF-07), con los filtros aplicados.");
+  }
+  function exportar(formato){
+    var p = perms();
+    if (formato === "csv"){ if (p.csv){ csv(); } else { alerta403(); } }
+    else {
+      if (p.pdf || p.print){ toast("Exportación " + formato.toUpperCase() + " completada (simulada)."); }
+      else { alerta403(); }
+    }
+  }
+  function alerta403(){
+    $("alerta403").hidden = false;
+    setTimeout(function(){ $("alerta403").hidden = true; }, 6000);
+  }
+
+  function route(){
+    var h = location.hash.replace(/^#/, "");
+    var v = h.split("/")[0] || "reporte";
+    var map = { reporte:"reporte", "reporte":"reporte", detalle:"detalle", exportar:"exportar", "403":"403", offline:"offline" };
+    var key = map[v] || "reporte";
+    var views = document.querySelectorAll("main section");
+    views.forEach(function(s){ s.classList.remove("active"); });
+    $("view-" + key).classList.add("active");
+    document.querySelectorAll("nav.side a").forEach(function(a){ a.classList.toggle("active", a.dataset.r === key); });
+    if (key === "detalle"){
+      var id = parseInt(h.split("/")[1], 10) || 1;
+      var r = dataVista()[id-1];
+      $("detalleCard").innerHTML = r
+        ? "<table><tbody><tr><th>Paciente</th><td>" + r[0] + "</td></tr><tr><th>Servicio</th><td>" + r[1] +
+          "</td></tr><tr><th>Ingreso</th><td>" + r[2] + "</td></tr><tr><th>Egreso</th><td>" + r[3] +
+          "</td></tr><tr><th>Estado</th><td>" + r[4] + "</td></tr></tbody></table><p class=\"sub\">Consulta de solo lectura (RF-11).</p>"
+        : "<p>No encontrado.</p>";
+    }
+    var header = $("h-reporte");
+    if (header) header.focus && header.setAttribute("tabindex","-1");
+  }
+  function setup(){
+    var q = new URLSearchParams(location.search);
+    var rolParam = q.get("role");
+    var rol = roles().indexOf(rolParam) >= 0 ? rolParam : state.role;
+    $("rolSel").value = rol;
+    setRole(rol);
+    window.addEventListener("hashchange", route);
+    route();
+    mostrarTabla();
+
+    $("rolSel").addEventListener("change", function(){
+      setRole(this.value);
+      toast("Rol cambiado a: " + this.value + " (la tabla se conserva).");
+    });
+    $("btnBuscar").addEventListener("click", function(){
+      state.filtros.desde = $("fDesde").value || "2026-01-01";
+      state.filtros.hasta = $("fHasta").value || "2026-01-31";
+      state.filtros.tipo = $("fTipo").value;
+      page = 1;
+      if (state.filtros.desde > state.filtros.hasta){ $("alertaRango").hidden = false; toast("422 · rango inválido. Ajusta las fechas.", true); return; }
+      $("alertaRango").hidden = true;
+      mostrarTabla();
+      $("alertaOkMsg").textContent = $("total").textContent;
+      $("alertaOk").hidden = false;
+      setTimeout(function(){ $("alertaOk").hidden = true; }, 4000);
+    });
+    $("btnErr").addEventListener("click", function(){
+      $("fDesde").value = "2026-02-01"; $("fHasta").value = "2026-01-15";
+      $("alertaRango").hidden = false;
+      toast("422 · rango inválido (RNF-08).", true);
+    });
+    $("btnCsv").addEventListener("click", function(){ exportar("csv"); });
+    $("btnPdf").addEventListener("click", function(){ exportar("pdf"); });
+    $("btnPrint").addEventListener("click", function(){ exportar("print"); });
+    $("barCsv").addEventListener("click", function(){ exportar("csv"); });
+    $("barMas").addEventListener("click", function(){ $("sheet").classList.add("open"); });
+    $("sheetCsv").addEventListener("click", function(){ $("sheet").classList.remove("open"); exportar("csv"); });
+    $("sheetPdf").addEventListener("click", function(){ $("sheet").classList.remove("open"); exportar("pdf"); });
+    $("sheetCancel").addEventListener("click", function(){ $("sheet").classList.remove("open"); });
+    $("btnVolver").addEventListener("click", function(){ location.hash = "#reporte"; });
+    $("btnVolver403").addEventListener("click", function(){ location.hash = "#reporte"; });
+    $("btnRetry").addEventListener("click", function(){ location.hash = "#reporte"; toast("Reconectado — reporte recargado."); });
+    $("btnBack").addEventListener("click", function(){ location.hash = "#reporte"; });
+
+    if (rolParam === "Personal médico" || rolParam === "Auditor" || rolParam === "Coordinador administrativo"){
+      if (location.hash.indexOf("exportar") >= 0 || location.hash.indexOf("403") >= 0){ /* mantiene vista */ }
+    }
+  }
+  document.addEventListener("DOMContentLoaded", setup);
+</script>
+</body>
+</html>
